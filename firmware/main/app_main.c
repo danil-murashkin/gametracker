@@ -1,0 +1,25 @@
+#include "hal_display.h"
+#include "hal_jumper.h"
+#include "hal_buttons.h"
+#include "app_generated.h"
+
+#include "esp_log.h"
+#include "nvs_flash.h"
+
+static const char *TAG = "app_main";
+
+void app_main(void)
+{
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        ESP_ERROR_CHECK(nvs_flash_init());
+    }
+
+    ESP_ERROR_CHECK(hal_display_init());
+    app_generated_init();
+    hal_buttons_init();
+    hal_jumper_init(NULL, NULL);
+
+    ESP_LOGI(TAG, "ready");
+}
